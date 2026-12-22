@@ -3,4 +3,6 @@ dist/
 .env
 server/data/*.json
 *.log
+*.tsbuildinfo
+prompt.txt
 .DS_Store
