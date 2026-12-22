@@ -1,0 +1,9 @@
+node_modules
+webapp/node_modules
+server/node_modules
+webapp/dist
+server/dist
+server/data/*.json
+.env
+.git
+*.log

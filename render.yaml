@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: playerok-escrow-app
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: BRAND_NAME
+        value: Playerok
+      - key: ALLOW_DEV_PREVIEW
+        value: "false"
+      - key: WELCOME_MEDIA_PATH
+        value: /app/welcome_video_hd.mp4
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: MINI_APP_URL
+        sync: false

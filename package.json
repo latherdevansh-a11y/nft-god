@@ -1,0 +1,14 @@
+{
+  "name": "vaultdesk-telegram-miniapp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:webapp": "npm --prefix webapp run dev",
+    "build": "npm --prefix webapp run build && npm --prefix server run build",
+    "start": "npm --prefix server run start",
+    "start:live": "node start-live.mjs",
+    "install:all": "npm --prefix server install && npm --prefix webapp install"
+  }
+}
