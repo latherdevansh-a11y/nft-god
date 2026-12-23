@@ -13,6 +13,7 @@ import {
   getInitialRoute,
   initTelegramWebApp,
   syncTelegramChrome,
+  waitForTelegramInitData,
 } from './telegram';
 import type {
   BootstrapPayload,
@@ -122,8 +123,8 @@ export function App() {
 
   useEffect(() => {
     let alive = true;
-    api
-      .bootstrap()
+    waitForTelegramInitData(2500)
+      .then(() => api.bootstrap())
       .then((payload) => {
         if (!alive) return;
         setData(payload);

@@ -126,6 +126,65 @@ export function getInitialRoute(): { page: PageId; dealId: string | null } {
   return { page: 'deal', dealId };
 }
 
+const INIT_DATA_CACHE_KEY = 'vd_tg_init_data';
+
+function extractInitDataFromRawParams(): string {
+  try {
+    const hash = window.location.hash ? window.location.hash.slice(1) : '';
+    if (hash) {
+      const fromHash = new URLSearchParams(hash).get('tgWebAppData');
+      if (fromHash) return fromHash;
+    }
+    if (window.location.search) {
+      const fromSearch = new URLSearchParams(window.location.search).get('tgWebAppData');
+      if (fromSearch) return fromSearch;
+    }
+    const storedTg = sessionStorage.getItem('__telegram__initParams');
+    if (storedTg) {
+      const parsed = JSON.parse(storedTg) as { tgWebAppData?: string };
+      if (parsed.tgWebAppData) return parsed.tgWebAppData;
+    }
+    const cached = sessionStorage.getItem(INIT_DATA_CACHE_KEY);
+    if (cached) return cached;
+  } catch {
+    // Ignore storage/parsing restrictions in hardened WebViews
+  }
+  return '';
+}
+
+function captureInitData(value: string): string {
+  if (!value) return '';
+  try {
+    sessionStorage.setItem(INIT_DATA_CACHE_KEY, value);
+  } catch {
+    // Ignore storage restrictions
+  }
+  return value;
+}
+
+// Capture immediately on module load before any router/history calls touch location
+const INITIAL_CAPTURED_INIT_DATA = captureInitData(
+  (typeof window !== 'undefined' ? window.Telegram?.WebApp?.initData : '') ||
+    (typeof window !== 'undefined' ? extractInitDataFromRawParams() : '')
+);
+
 export function getTelegramInitData(): string {
-  return getTelegramWebApp()?.initData || '';
+  const live = getTelegramWebApp()?.initData || '';
+  if (live) return captureInitData(live);
+  const extracted = extractInitDataFromRawParams();
+  if (extracted) return captureInitData(extracted);
+  return INITIAL_CAPTURED_INIT_DATA;
+}
+
+export async function waitForTelegramInitData(maxWaitMs = 2500): Promise<string> {
+  const immediate = getTelegramInitData();
+  if (immediate) return immediate;
+
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => window.setTimeout(resolve, 50));
+    const found = getTelegramInitData();
+    if (found) return found;
+  }
+  return '';
 }

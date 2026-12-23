@@ -33,7 +33,7 @@ export function verifyTelegramInitData(initData: string | undefined, botToken: s
     if (key === 'hash') continue;
     checkEntries.push(`${key}=${value}`);
   }
-  checkEntries.sort((a, b) => a.localeCompare(b));
+  checkEntries.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const dataCheckString = checkEntries.join('\n');
 
   const secretKey = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
